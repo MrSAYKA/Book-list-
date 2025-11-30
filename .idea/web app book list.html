@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Book manager</title>
+
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: darkslategrey;
+        padding: 20px;
+    }
+
+    h1 {
+        text-align: center; color: olivedrab;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 15px;
+        background: white;
+    }
+
+    th, td {
+        border: 1px solid #777;
+        padding: 8px;
+        text-align: left;
+    }
+
+    th {
+        background: #ddd;
+    }
+
+    form {
+        background: white;
+        padding: 15px;
+        margin-top: 20px;
+        border: 1px solid #ccc;
+    }
+
+    label {
+        display: block;
+        margin-top: 10px;
+        font-weight: bold;
+    }
+
+    input {
+        width: 97%;
+        padding: 6px;
+        margin-top: 4px;
+    }
+
+    button {
+        margin-top: 15px;
+        padding: 10px 15px;
+        background: #444;
+        color: white;
+        border: none;
+        cursor: pointer;
+    }
+
+    button:hover {
+        background: #333;
+    }
+    h1 { text-align: center; color: olivedrab; }
+</style>
+</head>
+<body>
+<h1>Abdelrahman's Book Manager</h1>
+<table id="booksTable">
+    <thead>
+    <tr><th>Title</th><th>Author</th><th>Year</th><th>Genre</th></tr>
+    </thead>
+    <tbody></tbody>
+</table>
+
+<!--creating a form to add a new book-->
+<form id="add-book">
+    <h2>Book addition</h2>
+    <label for="add-title">Title</label>
+    <input type="text" id="add-title" required>
+    <label for="add-author">Author</label>
+    <input type="text" id="add-author" required>
+    <label for="add-year">Year</label>
+    <input type="number" id="add-year" required>
+    <label for="add-genre">Genre</label>
+    <input type="text" id="add-genre" required>
+    <button type="submit">Add your book!</button>
+    <div class="error" id="add-error"></div>
+</form>
+<!--creating a form to update a book-->
+<form id="update-book">
+    <label for="upd-find-title">Title to update</label>
+    <input type="text" id="upd-find-title" required>
+    <label for="upd-title">New Title</label>
+    <input type="text" id="upd-title" required>
+    <label for="upd-author">Author</label>
+    <input type="text" id="upd-author" required>
+    <label for="upd-year">Year</label>
+    <input type="number" id="upd-year" required>
+    <label for="upd-genre">Genre</label>
+    <input type="text" id="upd-genre" required>
+    <button type="submit">Update your book!</button>
+    <div class="error" id="upd-error"></div>
+</form>
+<!--creating a form to remove a book-->
+<form id="remove-book">
+    <label for="remove-title">Title of the book to be removed</label>
+    <input type="text" id="remove-title">
+    <button type="submit">Remove your book!</button>
+    <div class="error" id="rm-error"></div>
+</form>
+<!--adding a script tag to the HTML file, therefore, adding JavaScript logic-->
+<script>
+    //defining an array of book objects (JSON data)
+    let booksData = [
+        { title: "Sun of knowledge", "author": "Ahmed al Buni", "year": 1632, "genre": "Occult treatise"},
+        { title: "Animal Farm", "author": "George Orwell", "year": 1945, "genre": "Dystopia"},
+        { title: "To kill a mockingbird", "author": "Harper Lee", "year": 1960, "genre": "Fiction"},
+        { title: "Lord of the flies", "author": "William Golding", "year": 1954, "genre": "fiction"},
+    ];
+    //displaying the books in the table
+    function renderTable() {
+    const tbody = document.querySelector("#booksTable tbody");
+    tbody.innerHTML = ""; //clear
+    booksData.forEach(book => {
+        const tr = document.createElement("tr");
+        tr.innerHTML =`
+        <td>${book.title}</td>
+        <td>${book.author}</td>
+        <td>${book.year}</td>
+        <td>${book.genre}</td>
+        `;
+        tbody.appendChild(tr);
+    });
+    }
+    renderTable();
+
+    function validateBookFields(title, author, year, genre) {
+        if (!title.trim() || !author.trim() || !genre.trim()) {
+            return "All text fields must be non-empty.";
+        }
+        if (isNaN(year) || year <= 0) {
+            return "Year must be a valid positive number.";
+        }
+        return null;
+    }
+    //lets add a new book
+    document.getElementById('add-book').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const title = document.getElementById('add-title').value;
+        const author = document.getElementById('add-author').value;
+        const year = parseInt(document.getElementById('add-year').value, 10);
+        const genre = document.getElementById('add-genre').value;
+        const errDiv = document.getElementById('add-error');
+        errDiv.textContent = '';
+
+        const err = validateBookFields(title, author, year, genre);
+        if (err) { errDiv.textContent = err; return; }
+        //checking for duplicate books
+        const isDuplicate = booksData.some(book => book.title.trim().toLowerCase() === title.trim().toLowerCase());
+
+        if (isDuplicate) {
+            alert("This book is already in the list!");
+            return;}
+        booksData.push({ title, author, year, genre });
+        renderTable();
+        e.target.reset();
+    });
+    //now to updating the books in the table
+    document.getElementById('update-book').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const findTitle = document.getElementById('upd-find-title').value;
+        const newTitle = document.getElementById('upd-title').value;
+        const author = document.getElementById('upd-author').value;
+        const year = parseInt(document.getElementById('upd-year').value, 10);
+        const genre = document.getElementById('upd-genre').value;
+        const errDiv = document.getElementById('upd-error');
+        errDiv.textContent = '';
+
+        const err = validateBookFields(newTitle, author, year, genre);
+        if (err) { errDiv.textContent = err; return; }
+
+        const idx = booksData.findIndex(b => b.title === findTitle);
+        if (idx < 0) {
+            errDiv.textContent = `No book found with title "${findTitle}".`;
+            return;
+        }
+        booksData[idx] = { title: newTitle, author, year, genre };
+        renderTable();
+        e.target.reset();
+    });
+//To remove a book from the list
+    document.getElementById('remove-book').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const title = document.getElementById('remove-title').value;
+        const errDiv = document.getElementById('remove-title');
+        errDiv.textContent = '';
+        const idx = booksData.findIndex(b => b.title.trim().toLowerCase() === title.trim().toLowerCase());
+        if (idx < 0) {
+            alert(`No book found with title "${title}".`);
+            return;
+        }
+        booksData.splice(idx, 1);
+        renderTable();
+        e.target.reset();
+    });
+</script>
+</body>
+</html>
